@@ -1,0 +1,16 @@
+# Basic experiment configuration
+policy_name: dido_remote_policy
+task_name: null
+task_config: null
+ckpt_setting: null
+seed: 0
+instruction_type: unseen
+eval_num_episodes: 100
+
+# Remote DIDO server args
+server_host: 127.0.0.1
+server_port: null
+server_timeout_s: 600
+replan_steps: 8
+timing_enabled: false
+skip_get_obs_within_replan: true

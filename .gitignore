@@ -1,0 +1,55 @@
+# Local environments and generated Python files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Private configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.codex/
+.cc10x/
+.vscode/
+
+# External assets and generated experiment artifacts
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.h5
+*.hdf5
+*.parquet
+*.npy
+*.npz
+*.lmdb
+*.mp4
+*.avi
+*.log
+/data/
+/datasets/
+/video/data/
+/video/datasets/
+/policy/data/
+/policy/datasets/
+checkpoints/
+pretrained_models/
+outputs/
+runs/
+logs/
+wandb/
+evaluate_results/
+.cache/
+
+# Machine-local asset maps
+*.local.yaml
+*.local.json

@@ -1,0 +1,84 @@
+# Formal config extracted from the saved turbo_robotwin_ft run.
+# Numerical/model settings preserved; external assets use DIDO_* environment variables.
+independent_first_frame: false
+warp_denoising_step: true
+weight_decay: 0.01
+same_step_across_blocks: true
+discriminator_lr_multiplier: 1.0
+last_step_only: false
+i2v: false
+num_training_frames: 21
+gc_interval: 100
+context_noise: 0
+causal: true
+ckpt_step: 0
+prompt_name: MovieGenVideoBench
+prompt_path: ${oc.env:DIDO_EVAL_PROMPTS,''}
+eval_first_n: 64
+num_samples: 1
+height: 480
+width: 832
+num_frames: 33
+generator_ckpt: ${oc.env:DIDO_TURBO_INIT_CKPT}
+generator_fsdp_wrap_strategy: size
+generator_type: bidirectional
+generator_name: Wan2.2-TI2V-5B
+text_encoder_fsdp_wrap_strategy: size
+text_encoder_cpu_offload: true
+denoising_step_list:
+- 1000
+- 750
+- 500
+- 250
+mixed_precision: true
+gradient_checkpointing: true
+seed: 7551994
+sharding_strategy: full
+lr: 3.0e-06
+lr_warmup_steps: 500
+beta1: 0.0
+beta2: 0.999
+batch_size: 48
+ema_weight: -1.0
+ema_start_step: 50000
+log_iters: 1000
+negative_prompt: low quality robot manipulation video, blurry robot arm, jittery motion,
+  frozen motion, static video, distorted gripper, duplicated gripper, missing gripper,
+  deformed robot arm, object teleportation, wrong object interaction, missing target
+  object, unstable camera, severe motion artifacts, noisy video, overexposed image,
+  underexposed image, low resolution, compression artifacts
+image_or_video_shape:
+- 1
+- 9
+- 48
+- 24
+- 20
+h: 384
+w: 320
+model_kwargs:
+  timestep_shift: 5.0
+  object_aware: true
+  object_aware_version: v2_densebbox
+  object_dino_tokens: 17
+  object_dino_dim: 1024
+  object_bbox_frames: 33
+  v2_object_tokens: 4
+  v2_interaction_tokens: 4
+  v2_gripper_tokens: 4
+object_aware: true
+object_aware_version: v2_densebbox
+object_gripper_annotation_root: ${oc.env:DIDO_ROBOTWIN_ANNOTATIONS}
+object_bbox_layout: robotwin_top_384x320
+object_dino_supervision: true
+object_dino_cache_root: ${oc.env:DIDO_ROBOTWIN_DINO_CACHE}
+object_loss_warmup_steps: 500
+lambda_object_bbox_ft: 0.05
+lambda_gripper_bbox_ft: 0.05
+lambda_bbox_giou: 0.5
+lambda_dino_v2_ft: 0.02
+max_steps: 8000
+no_save: false
+no_visualize: true
+logdir: ${oc.env:DIDO_OUTPUT_ROOT}/robotwin_ft
+data_path: ${oc.env:DIDO_ROBOTWIN_CSV}
+debug: false

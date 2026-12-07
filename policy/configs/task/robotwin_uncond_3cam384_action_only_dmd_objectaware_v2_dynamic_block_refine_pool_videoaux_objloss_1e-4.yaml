@@ -1,0 +1,48 @@
+# @package _global_
+
+defaults:
+  - robotwin_uncond_3cam384_action_only_dmd_objectaware_v2_1e-4
+  - _self_
+
+model:
+  mot_video_kv_merge:
+    enabled: true
+    mode: region_aware_dynamic_block_refine_pool
+    soft_pool_regions: null
+    dynamic_refine_region:
+      name: top
+      row_start: 0
+      row_end: 8
+      col_start: 0
+      col_end: 10
+      base_pool_hw: [4, 5]
+      topk_blocks: 3
+    future_pool_regions:
+      - name: left_wrist
+        row_start: 8
+        row_end: 12
+        col_start: 0
+        col_end: 5
+        pool_hw: [2, 4]
+      - name: right_wrist
+        row_start: 8
+        row_end: 12
+        col_start: 5
+        col_end: 10
+        pool_hw: [2, 4]
+  loss:
+    lambda_video: 0.5
+    lambda_action: 1.0
+    lambda_bbox_giou: 1.0
+    lambda_object_bbox_ft: 0.03
+    lambda_gripper_bbox_ft: 0.03
+    lambda_dino_v2_ft: 0.02
+    object_dino_online: true
+    object_loss_warmup_steps: 0
+    require_object_targets: true
+    action_only_video_context: true
+    action_only_video_loss: true
+    video_condition_mode: predicted_latent_cache
+    use_predicted_future_latent_condition: true
+    video_condition_num_inference_steps: 1
+    video_condition_detach: false

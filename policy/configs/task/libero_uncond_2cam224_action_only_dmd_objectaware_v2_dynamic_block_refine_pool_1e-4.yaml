@@ -1,0 +1,37 @@
+# @package _global_
+
+defaults:
+  - libero_uncond_2cam224_action_only_dmd_objectaware_v2_1e-4
+  - _self_
+
+model:
+  mot_video_kv_merge:
+    enabled: true
+    mode: region_aware_dynamic_block_refine_pool
+    dynamic_refine_region:
+      name: main_core
+      row_start: 1
+      row_end: 7
+      col_start: 1
+      col_end: 7
+      base_pool_hw: [3, 3]
+      topk_blocks: 3
+    future_pool_regions:
+      - name: main_top
+        row_start: 0
+        row_end: 1
+        col_start: 0
+        col_end: 7
+        pool_hw: [1, 1]
+      - name: main_left
+        row_start: 1
+        row_end: 7
+        col_start: 0
+        col_end: 1
+        pool_hw: [1, 1]
+      - name: wrist
+        row_start: 0
+        row_end: 7
+        col_start: 7
+        col_end: 14
+        pool_hw: [3, 4]

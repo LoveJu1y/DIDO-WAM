@@ -1,0 +1,108 @@
+_target_: dido.runtime.create_dido
+model_id: Wan-AI/Wan2.2-TI2V-5B
+tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+tokenizer_max_len: 128
+load_text_encoder: false
+proprio_dim: ${data.train.processor.proprio_output_dim}
+redirect_common_files: true
+mot_checkpoint_mixed_attn: true
+freeze_action_expert: false
+mot_video_kv_merge:
+  enabled: false
+  mode: camera_aware_dynamic_topk_pool
+  camera_split_cols: [7, 7]
+  future_topk_per_camera: [16, 8]
+  future_pool_hw_per_camera: [[2, 2], [2, 2]]
+  future_topk_per_frame: 24
+  future_pool_hw: [2, 4]
+  soft_pool_tokens_per_camera: [20, 12]
+  soft_pool_temperature: 1.0
+  soft_pool_dynamic_weight: 1.0
+  soft_pool_spatial_weight: 1.0
+  soft_pool_dynamic_sigma: 0.20
+  soft_pool_spatial_sigma: 0.35
+  soft_pool_left_dynamic_anchors: null
+  soft_pool_right_dynamic_anchors: null
+  soft_pool_regions: null
+  dynamic_refine_region: null
+  future_pool_regions: null
+video_dit_pretrained_path: null
+action_dit_pretrained_path: checkpoints/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt
+skip_dit_load_from_pretrain: false
+
+video_dit_config:
+  has_image_input: false
+  patch_size: [1, 2, 2]
+  in_dim: 48
+  hidden_dim: 3072
+  ffn_dim: 14336
+  freq_dim: 256
+  text_dim: 4096
+  out_dim: 48
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  eps: 1.0e-06
+  seperated_timestep: true
+  require_clip_embedding: false
+  require_vae_embedding: false
+  fuse_vae_embedding_in_latents: true
+  use_gradient_checkpointing: ${model.mot_checkpoint_mixed_attn}
+  video_attention_mask_mode: "first_frame_causal" # default
+  object_aware: false
+  object_readout_layers: [7, 14, 22, 29]
+  object_shared_tokens: 4
+  object_dino_tokens: 16
+  object_dino_dim: 768
+  action_conditioned: false
+  action_dim: ${data.train.processor.action_output_dim}
+  action_group_causal_mask_mode: "group_diagonal"
+
+action_dit_config:
+  action_dim: ${data.train.processor.action_output_dim}
+  hidden_dim: 1024
+  ffn_dim: 4096
+  num_heads: 24
+  attn_head_dim: 128
+  num_layers: 30
+  text_dim: 4096
+  freq_dim: 256
+  eps: 1.0e-06
+  use_gradient_checkpointing: ${model.mot_checkpoint_mixed_attn}
+
+video_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+
+action_scheduler:
+  train_shift: 5.0
+  infer_shift: 5.0
+  num_train_timesteps: 1000
+
+loss:
+  lambda_video: 1.0
+  lambda_action: 1.0
+  lambda_bbox: 0.0
+  lambda_dino: 0.0
+  lambda_bbox_giou: 0.0
+  lambda_object_bbox_ft: 0.0
+  lambda_gripper_bbox_ft: 0.0
+  lambda_dino_v2_ft: 0.0
+  object_dino_online: false
+  object_dino_model_path: ${oc.env:POLICY_DINO_ROOT,null}
+  object_dino_teacher_layers: [6, 12, 18, 24]
+  object_dino_crop_size: 64
+  object_dino_bbox_expand: 1.25
+  object_dino_token_layernorm: true
+  object_loss_warmup_steps: 0
+  require_object_targets: false
+  action_only_video_context: false
+  action_only_video_loss: false
+  video_condition_mode: null
+  use_predicted_future_latent_condition: false
+  video_condition_num_inference_steps: null
+  video_condition_denoising_step_list: null
+  video_condition_train_num_steps: null
+  video_condition_sigma_shift: null
+  video_condition_detach: false

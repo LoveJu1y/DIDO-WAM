@@ -1,0 +1,87 @@
+# @package _global_
+
+defaults:
+  - override /data: libero_2cam
+  - override /model: dido
+  - _self_
+
+# dataloading
+batch_size: 16
+num_workers: 8
+
+data:
+  train:
+    prompt_style: "turbo_instruction"
+    object_gripper_annotation_root: ./data/libero_mujoco3.3.2
+    return_sample_metadata: true
+    return_object_gripper_bbox_traj: true
+    require_object_gripper_bbox_traj: true
+
+model:
+  mot_checkpoint_mixed_attn: false
+  mot_video_kv_merge:
+    enabled: true
+    mode: camera_aware_dynamic_topk_pool
+    camera_split_cols: [7, 7]
+    future_topk_per_camera: [16, 8]
+    future_pool_hw_per_camera: [[2, 2], [2, 2]]
+    future_topk_per_frame: 24
+    future_pool_hw: [2, 4]
+    soft_pool_tokens_per_camera: [20, 12]
+    soft_pool_temperature: 1.0
+    soft_pool_dynamic_weight: 1.0
+    soft_pool_spatial_weight: 1.0
+    soft_pool_dynamic_sigma: 0.20
+    soft_pool_spatial_sigma: 0.35
+    soft_pool_left_dynamic_anchors: null
+    soft_pool_right_dynamic_anchors: null
+  video_dit_pretrained_path: ???
+  skip_dit_load_from_pretrain: true
+  skip_action_dit_load_from_pretrain: false
+  video_dit_config:
+    video_attention_mask_mode: "object_prefix_current_frame_only"
+    object_aware: true
+    object_aware_version: "v2_densebbox"
+    object_readout_layers: [7, 14, 22, 29]
+    object_shared_tokens: 4
+    object_dino_tokens: 17
+    object_dino_dim: 1024
+    object_bbox_frames: 33
+    v2_object_tokens: 4
+    v2_interaction_tokens: 4
+    v2_gripper_tokens: 4
+  loss:
+    lambda_video: 0.0
+    lambda_action: 1.0
+    lambda_bbox_giou: ???
+    lambda_object_bbox_ft: ???
+    lambda_gripper_bbox_ft: ???
+    lambda_dino_v2_ft: ???
+    object_dino_online: true
+    object_dino_model_path: ${oc.env:POLICY_DINO_ROOT,null}
+    object_dino_teacher_layers: [6, 12, 18, 24]
+    object_dino_crop_size: 64
+    object_dino_bbox_expand: 1.25
+    object_dino_token_layernorm: true
+    object_loss_warmup_steps: 0
+    require_object_targets: true
+    action_only_video_context: true
+    video_condition_mode: "predicted_latent_cache"
+    use_predicted_future_latent_condition: true
+    video_condition_num_inference_steps: 1
+    video_condition_sigma_shift: null
+    video_condition_detach: false
+
+# scheduler
+lr_scheduler_type: "cosine"
+learning_rate: 1e-4
+num_epochs: 15
+max_steps: null
+log_every: 10
+save_every: 2000
+eval_every: 0
+
+# training
+gradient_accumulation_steps: 1
+weight_decay: 1e-2
+resume: null

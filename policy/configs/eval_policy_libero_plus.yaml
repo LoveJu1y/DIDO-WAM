@@ -1,0 +1,14 @@
+defaults:
+  - eval_policy_libero
+  - _self_
+
+output_dir: ${oc.env:POLICY_OUTPUT_DIR,./evaluate_results/policy_libero_plus}
+model:
+  load_text_encoder: true
+data:
+  train:
+    text_embedding_cache_dir: null
+EVALUATION:
+  use_cached_text_context: false
+  text_embedding_cache_dir: null
+  num_trials: 1

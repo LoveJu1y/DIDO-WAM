@@ -1,0 +1,83 @@
+# Formal config extracted from the saved turbo_libero_ft run.
+# Numerical/model settings preserved; external assets use DIDO_* environment variables.
+batch_size: 48
+beta1: 0
+beta2: 0.999
+causal: true
+ckpt_step: 0
+context_noise: 0
+data_path: ${oc.env:DIDO_LIBERO_CSV}
+debug: false
+denoising_step_list:
+- 1000
+- 750
+- 500
+- 250
+discriminator_lr_multiplier: 1
+ema_start_step: 50000
+ema_weight: -1
+eval_first_n: 64
+gc_interval: 100
+generator_ckpt: ${oc.env:DIDO_TURBO_INIT_CKPT}
+generator_fsdp_wrap_strategy: size
+generator_name: Wan2.2-TI2V-5B
+generator_type: bidirectional
+gradient_checkpointing: true
+h: 224
+height: 480
+i2v: false
+image_or_video_shape:
+- 1
+- 9
+- 48
+- 14
+- 28
+independent_first_frame: false
+lambda_bbox_giou: 0.5
+lambda_dino_v2_ft: 0.02
+lambda_gripper_bbox_ft: 0.05
+lambda_object_bbox_ft: 0.05
+last_step_only: false
+log_iters: 1000
+logdir: ${oc.env:DIDO_OUTPUT_ROOT}/libero_ft
+lr: 3e-06
+lr_warmup_steps: 500
+max_steps: 3000
+mixed_precision: true
+model_kwargs:
+  object_aware: true
+  object_aware_version: v2_densebbox
+  object_bbox_frames: 33
+  object_dino_dim: 1024
+  object_dino_tokens: 17
+  timestep_shift: 5
+  v2_gripper_tokens: 4
+  v2_interaction_tokens: 4
+  v2_object_tokens: 4
+negative_prompt: low quality robot manipulation video, blurry robot arm, jittery motion,
+  frozen motion, static video, distorted gripper, duplicated gripper, missing gripper,
+  deformed robot arm, object teleportation, wrong object interaction, missing target
+  object, unstable camera, severe motion artifacts, noisy video, overexposed image,
+  underexposed image, low resolution, compression artifacts
+no_save: false
+no_visualize: true
+num_frames: 33
+num_samples: 1
+num_training_frames: 21
+object_aware: true
+object_aware_version: v2_densebbox
+object_dino_cache_root: ${oc.env:DIDO_LIBERO_DINO_CACHE}
+object_dino_supervision: true
+object_gripper_annotation_root: ${oc.env:DIDO_LIBERO_ANNOTATIONS}
+object_loss_warmup_steps: 500
+prompt_name: MovieGenVideoBench
+prompt_path: ${oc.env:DIDO_EVAL_PROMPTS,''}
+same_step_across_blocks: true
+seed: 6331180
+sharding_strategy: full
+text_encoder_cpu_offload: true
+text_encoder_fsdp_wrap_strategy: size
+w: 448
+warp_denoising_step: true
+weight_decay: 0.01
+width: 832

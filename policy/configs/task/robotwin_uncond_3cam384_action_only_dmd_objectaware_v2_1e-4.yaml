@@ -1,0 +1,113 @@
+# @package _global_
+
+defaults:
+  - override /data: robotwin
+  - override /model: dido
+  - _self_
+
+# dataloading
+batch_size: 12
+num_workers: 8
+
+data:
+  train:
+    dataset_dirs:
+      - ${oc.env:POLICY_DATA_ROOT}
+    pretrained_norm_stats: ${oc.env:POLICY_STATS}
+    text_embedding_cache_dir: ${oc.env:POLICY_TEXT_CACHE}
+    prompt_style: "dido_progress_instruction"
+    object_gripper_annotation_root: ${oc.env:POLICY_ANNOTATION_ROOT}
+    object_bbox_layout: "robotwin_top_384x320"
+    return_sample_metadata: true
+    return_object_gripper_bbox_traj: true
+    require_object_gripper_bbox_traj: true
+  val: null
+
+model:
+  mot_checkpoint_mixed_attn: false
+  mot_video_kv_merge:
+    enabled: true
+    mode: dynamic_stratified_spatial_soft_pool
+    camera_split_cols: [10]
+    future_topk_per_camera: [24]
+    future_pool_hw_per_camera: [[2, 4]]
+    future_topk_per_frame: 24
+    future_pool_hw: [2, 4]
+    soft_pool_tokens_per_camera: [32]
+    soft_pool_temperature: 1.0
+    soft_pool_dynamic_weight: 1.0
+    soft_pool_spatial_weight: 1.0
+    soft_pool_dynamic_sigma: 0.20
+    soft_pool_spatial_sigma: 0.35
+    soft_pool_left_dynamic_anchors: null
+    soft_pool_right_dynamic_anchors: null
+    soft_pool_regions:
+      - name: top
+        row_start: 0
+        row_end: 8
+        col_start: 0
+        col_end: 10
+        tokens: 20
+      - name: bottom_left
+        row_start: 8
+        row_end: 12
+        col_start: 0
+        col_end: 5
+        tokens: 6
+      - name: bottom_right
+        row_start: 8
+        row_end: 12
+        col_start: 5
+        col_end: 10
+        tokens: 6
+  video_dit_pretrained_path: ???
+  skip_dit_load_from_pretrain: true
+  skip_action_dit_load_from_pretrain: false
+  video_dit_config:
+    video_attention_mask_mode: "object_prefix_current_frame_only"
+    object_aware: true
+    object_aware_version: "v2_densebbox"
+    object_readout_layers: [7, 14, 22, 29]
+    object_shared_tokens: 4
+    object_dino_tokens: 17
+    object_dino_dim: 1024
+    object_bbox_frames: 33
+    v2_object_tokens: 4
+    v2_interaction_tokens: 4
+    v2_gripper_tokens: 4
+  loss:
+    lambda_video: 0.0
+    lambda_action: 1.0
+    lambda_bbox_giou: ???
+    lambda_object_bbox_ft: ???
+    lambda_gripper_bbox_ft: ???
+    lambda_dino_v2_ft: ???
+    object_dino_online: true
+    object_dino_model_path: ${oc.env:POLICY_DINO_ROOT,null}
+    object_dino_teacher_layers: [6, 12, 18, 24]
+    object_dino_crop_size: 64
+    object_dino_bbox_expand: 1.25
+    object_dino_token_layernorm: true
+    object_loss_warmup_steps: 500
+    require_object_targets: true
+    action_only_video_context: true
+    video_condition_mode: "predicted_latent_cache"
+    use_predicted_future_latent_condition: true
+    video_condition_num_inference_steps: 1
+    video_condition_sigma_shift: null
+    video_condition_detach: false
+
+# scheduler
+lr_scheduler_type: "cosine"
+learning_rate: 1e-4
+num_epochs: 6
+max_steps: null
+log_every: 10
+save_every: 2500
+save_start_step: 25000
+eval_every: 0
+
+# training
+gradient_accumulation_steps: 1
+weight_decay: 1e-2
+resume: null

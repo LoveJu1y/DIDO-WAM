@@ -1,0 +1,32 @@
+# Production import surface, based on inspected package metadata.
+# NOT a tested environment lock or a reconstruction of the historical run environment.
+# Install the platform-appropriate PyTorch/CUDA build and FlashAttention separately.
+torch==2.5.1
+torchvision==0.20.1
+diffusers==0.31.0
+transformers==5.7.0
+tokenizers==0.22.2
+numpy==1.24.4
+omegaconf==2.3.0
+# The video dataset was tested on CPU with these two package versions.
+pandas==2.2.3
+decord==0.6.0
+opencv-python==4.11.0.86
+av==13.1.0
+imageio==2.37.3
+imageio-ffmpeg==0.6.0
+Pillow==12.1.1
+einops==0.8.2
+easydict==1.13
+ftfy==6.3.1
+regex
+scipy==1.15.3
+packaging
+requests
+safetensors==0.7.0
+sentencepiece==0.2.1
+lmdb==2.2.0
+tqdm==4.67.3
+wandb==0.26.1
+# Required by the existing model's direct flash_attention calls:
+# flash-attn==2.7.2.post1 (build/install against the chosen torch/CUDA toolchain)

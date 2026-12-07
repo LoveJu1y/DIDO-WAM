@@ -37,7 +37,11 @@
   </a>
 </p>
 
-**Code will come soon.**
+The [video distillation stage](video/README.md) contains the DIDO fine-tuning and DMD recipes. The [policy stage](policy/README.md) covers training and evaluation with one video denoising step and two action denoising steps.
+
+Training data, annotations, model assets, and DIDO checkpoints are not included in this repository. The stage-specific guides describe the required local paths. Public data and checkpoint links will be added here after those assets are released.
+
+The policy source is licensed under MIT; the video stage retains its upstream license in [video/LICENSE.md](video/LICENSE.md). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Citation
 

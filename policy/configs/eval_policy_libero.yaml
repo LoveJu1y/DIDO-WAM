@@ -1,0 +1,45 @@
+defaults:
+  - sim_libero
+  - train_policy_libero
+  - _self_
+
+policy_release:
+  enabled: true
+  candidate_id: ${oc.env:POLICY_CANDIDATE}
+ckpt: ${oc.env:POLICY_CHECKPOINT}
+output_dir: ${oc.env:POLICY_OUTPUT_DIR,./evaluate_results/policy_libero}
+model:
+  load_text_encoder: false
+  skip_dit_load_from_pretrain: true
+  skip_action_dit_load_from_pretrain: true
+  video_dit_pretrained_path: null
+  action_dit_pretrained_path: null
+  loss:
+    object_dino_model_path: null
+    object_dino_online: false
+    require_object_targets: false
+    lambda_object_bbox_ft: 0.0
+    lambda_gripper_bbox_ft: 0.0
+    lambda_dino_v2_ft: 0.0
+    lambda_bbox_giou: 0.0
+data:
+  train:
+    dataset_dirs: []
+    pretrained_norm_stats: ${EVALUATION.dataset_stats_path}
+    text_embedding_cache_dir: ${oc.env:POLICY_TEXT_CACHE}
+    object_gripper_annotation_root: null
+    return_sample_metadata: false
+    return_object_gripper_bbox_traj: false
+    require_object_gripper_bbox_traj: false
+EVALUATION:
+  output_dir: ${output_dir}
+  dataset_stats_path: ${oc.env:POLICY_STATS}
+  prompt_style: dido_progress_instruction
+  num_inference_steps: 2
+  video_num_inference_steps: null
+  sequential_video_then_action: false
+  visualize_future_video: false
+  use_cached_text_context: true
+  text_embedding_cache_dir: ${data.train.text_embedding_cache_dir}
+  replan_steps: 10
+  num_trials: 50
