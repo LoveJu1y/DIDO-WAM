@@ -5,8 +5,8 @@ This directory preserves the `src/dido`, `configs`, `scripts`, and
 and RoboTwin policy training runs. Final checkpoint selection and benchmark
 claims are separate from these recipes.
 
-Use an existing compatible policy Python environment. All commands below run
-from this directory. They run in the foreground and do not invoke the historical
+Use an existing compatible policy Python environment. Run commands from this
+directory unless a section specifies the repository root. They run in the foreground and do not invoke the historical
 cluster wrappers.
 
 P1 checked an editable installation with preprovisioned packages and strict
@@ -190,6 +190,21 @@ cache with a known file-count threshold, its optional preflight was:
 test "$(find "${POLICY_TEXT_CACHE:?}" -maxdepth 1 -type f -name '*.t5_len128.wan22ti2v5b.pt' | wc -l)" \
   -ge "${TEXT_CACHE_MIN_FILES:-921032}"
 ```
+
+## Run one LIBERO episode
+
+Activate the [policy environment](#environment-and-installation-boundary) with [standard LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO), CUDA-enabled PyTorch and working offscreen rendering. Set absolute paths to the [base model assets](#explicit-external-assets), complete policy checkpoint, its normalization statistics and the progress-prompt cache.
+
+```bash
+export POLICY_ASSETS_ROOT=/path/to/base-model-store
+export POLICY_CHECKPOINT=/path/to/libero-policy.pt
+export POLICY_STATS=/path/to/matching/dataset_stats.json
+export POLICY_CANDIDATE=local-libero
+export POLICY_TEXT_CACHE=/path/to/libero-progress-prompt-cache
+export LIBERO_CONFIG_PATH=/path/to/libero-config-directory
+```
+
+From the repository root, run `bash scripts/eval_libero.sh`. The result JSON is written under `policy/evaluate_results/policy_libero/libero_spatial/` by default. Pass Hydra overrides to select another task or trial count, for example `bash scripts/eval_libero.sh EVALUATION.task_id=1 EVALUATION.num_trials=50`.
 
 ## Strict candidate evaluation: one video step, two action steps
 
