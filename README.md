@@ -61,7 +61,12 @@ The largest gain is on **LIBERO-Plus: +7.1 percentage points**, with **87.6% low
 1. **Distill the video model** ([`video/`](video/README.md)). Fine-tune a four-step teacher on robot clips, then train a one-step generator by distribution matching. Gripper and object trajectories supervise where the motion happens; DINOv3 features help preserve object detail.
 2. **Learn the policy** ([`policy/`](policy/README.md)). Initialize from the distilled generator and train the video model and action expert together. **To evaluate a complete policy checkpoint, skip video training.**
 
-**Release status:** This is a code release for LIBERO and RoboTwin. DIDO checkpoints and dataset annotations are not yet available for download; Hugging Face links will be added here when released. Base models, datasets, simulator installations, and prompt caches are not bundled. You can run the quick start without any of these assets.
+## Releases
+
+- ✅ Training code for video distillation and policy learning
+- ✅ Policy evaluation code for LIBERO, LIBERO-Plus and RoboTwin
+- ✅ [Object and gripper annotations for LIBERO and RoboTwin](https://huggingface.co/datasets/lovejuly/DIDO-Annotations)
+- [ ] DIDO checkpoints
 
 ## Quick start: check the policy on CPU
 
