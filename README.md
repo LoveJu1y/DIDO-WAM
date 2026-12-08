@@ -76,10 +76,6 @@ export POLICY_CHECKPOINT=/path/to/libero-policy.pt
 export POLICY_STATS=/path/to/matching/dataset_stats.json
 export POLICY_TEXT_CACHE=/path/to/libero-progress-prompt-cache
 export POLICY_DATA_ROOT=/path/to/lerobot-data
-export POLICY_ANNOTATION_ROOT=/path/to/annotations
-export POLICY_VIDEO_INIT=/path/to/video-init.pt
-export POLICY_ACTION_INIT=/path/to/action-init.pt
-export POLICY_DINO_ROOT=/path/to/dinov3
 export POLICY_CANDIDATE=local-libero  # label for this checkpoint
 export LIBERO_CONFIG_PATH=/path/to/libero-config-directory
 
