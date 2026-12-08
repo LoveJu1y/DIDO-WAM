@@ -39,7 +39,7 @@
 
 [![DIDO paper overview: how gripper and object motion emerges during denoising, and how distilling it changes the speed and accuracy of the policy.](assets/dido-overview.webp)](https://loveju1y.github.io/DIDO/figures/insight.pdf)
 
-The background of a robot scene forms early in video denoising. The motion that matters for control &mdash; where the gripper goes and how the object responds &mdash; emerges later. Rather than stop the video model after its first step, **DIDO distills the teacher's final prediction into that step**. The action policy reads the predicted future directly from the video features: **one video step, two action steps**, no decoding and re-encoding of future frames.
+DIDO distills gripper–object dynamics from a multi-step video model into a single denoising step. The robot policy uses these features to predict an action chunk in 108 ms.
 
 [Results](#results) &middot; [Method](#method) &middot; [Quick start](#quick-start-check-the-policy-on-cpu) &middot; [Policy evaluation](#evaluate-a-policy-on-libero) &middot; [Video inference](#generate-a-video) &middot; [Training](#training)
 
@@ -59,13 +59,13 @@ The largest gain is on **LIBERO-Plus: +7.1 percentage points**, with **87.6% low
 [![DIDO architecture showing the one-step video world model, its gripper and object supervision, and the action expert.](assets/dido-architecture.webp)](https://loveju1y.github.io/DIDO/figures/model.pdf)
 
 1. **Distill the video model** ([`video/`](video/README.md)). Fine-tune a four-step teacher on robot clips, then train a one-step generator by distribution matching. Gripper and object trajectories supervise where the motion happens; DINOv3 features help preserve object detail.
-2. **Learn the policy** ([`policy/`](policy/README.md)). Initialize from the distilled generator and train the video model and action expert together. At inference, both action denoising steps reuse the features from the same video step. **To evaluate a complete policy checkpoint, skip video training.**
+2. **Learn the policy** ([`policy/`](policy/README.md)). Initialize from the distilled generator and train the video model and action expert together. **To evaluate a complete policy checkpoint, skip video training.**
 
 **Release status:** This is a code release for LIBERO and RoboTwin. DIDO checkpoints and dataset annotations are not yet available for download; Hugging Face links will be added here when released. Base models, datasets, simulator installations, and prompt caches are not bundled. You can run the quick start without any of these assets.
 
 ## Quick start: check the policy on CPU
 
-This checks checkpoint loading and the one-video/two-action inference schedule using a tiny test model. It does not download weights or measure benchmark performance. On Linux with Python 3.10 and Git:
+This checks checkpoint loading and the inference schedule using a tiny test model. It does not download weights or measure benchmark performance. On Linux with Python 3.10 and Git:
 
 ```bash
 git clone --branch codex/release-preparation https://github.com/LoveJu1y/DIDO-WAM.git
