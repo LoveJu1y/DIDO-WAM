@@ -27,72 +27,195 @@
 
 <p align="center">
   <a href="https://loveju1y.github.io/DIDO/">
-    <img src="https://img.shields.io/badge/Homepage-DIDO-2d6cdf?style=for-the-badge" alt="Project homepage">
+    <img src="https://img.shields.io/badge/Project-Homepage-2d6cdf?style=for-the-badge" alt="Project homepage">
   </a>
   <a href="https://arxiv.org/pdf/2609.15570">
-    <img src="https://img.shields.io/badge/arXiv-2609.15570-b31b1b?style=for-the-badge" alt="arXiv paper">
+    <img src="https://img.shields.io/badge/arXiv-2609.15570-b31b1b?style=for-the-badge&amp;logo=arxiv&amp;logoColor=white" alt="arXiv paper">
   </a>
   <a href="https://github.com/LoveJu1y/DIDO-WAM">
     <img src="https://img.shields.io/badge/GitHub-DIDO--WAM-181717?style=for-the-badge&amp;logo=github" alt="GitHub repository">
   </a>
+  <a href="https://huggingface.co/datasets/lovejuly/DIDO-Annotations">
+    <img src="https://img.shields.io/badge/HuggingFace-Annotations-ffd21e?style=for-the-badge&amp;logo=huggingface&amp;logoColor=black" alt="Hugging Face annotations">
+  </a>
 </p>
 
-[![DIDO paper overview: how gripper and object motion emerges during denoising, and how distilling it changes the speed and accuracy of the policy.](assets/dido-overview.webp)](https://loveju1y.github.io/DIDO/figures/insight.pdf)
+<p align="center">
+  <a href="#releases">Releases</a> &middot;
+  <a href="#results">Results</a> &middot;
+  <a href="#method">Method</a> &middot;
+  <a href="#quick-start">Quick Start</a> &middot;
+  <a href="#evaluation">Evaluation</a> &middot;
+  <a href="#training">Training</a> &middot;
+  <a href="#citation">Citation</a>
+</p>
 
-DIDO distills gripper–object dynamics from a multi-step video model into a single denoising step. The robot policy uses these features to predict an action chunk in 108 ms.
+---
 
-[Results](#results) &middot; [Method](#method) &middot; [Quick Start](#quick-start) &middot; [Evaluation](#evaluation) &middot; [Training](#training)
+[![DIDO overview: how gripper and object motion emerges during video denoising, and how distilling it improves policy speed and accuracy.](assets/dido-overview.webp)](https://loveju1y.github.io/DIDO/figures/insight.pdf)
+
+DIDO distills gripper鈥搊bject dynamics from a multi-step video world model into a single denoising step, enabling the robot policy to predict an action chunk in **108 ms** without decoding and re-encoding future frames.
+
+## Releases
+
+| Component | Coverage | Status |
+| --- | --- | --- |
+| **Video Distillation Code** | FT (4-step) & DMD (1-step) for LIBERO & RoboTwin | Available ([`video/`](video/README.md)) |
+| **Policy Code** | Training & evaluation for LIBERO, LIBERO-Plus & RoboTwin | Available ([`policy/`](policy/README.md)) |
+| **Object & Gripper Annotations** | LIBERO (4 suites) & RoboTwin (29,212 episodes) | [Hugging Face](https://huggingface.co/datasets/lovejuly/DIDO-Annotations) |
+| **Model Checkpoints** | Distilled video models & policy weights | Coming soon |
 
 ## Results
 
-Average success rates and end-to-end latency per action chunk, as reported in the [DIDO paper](https://arxiv.org/abs/2609.15570). These are benchmark results, not outputs of the quick start.
+Average success rates and end-to-end latency per action chunk from the [DIDO paper](https://arxiv.org/abs/2609.15570):
 
-| Method | LIBERO | LIBERO-Plus | RoboTwin | Latency per chunk |
+| Method | LIBERO | LIBERO-Plus | RoboTwin | Latency / chunk |
 | --- | ---: | ---: | ---: | ---: |
 | Fast-WAM-IDM (baseline) | 98.0% | 69.2% | 91.3% | 871 ms |
 | **DIDO** | **99.0%** | **76.3%** | **91.9%** | **108 ms** |
 
-The largest gain is on **LIBERO-Plus: +7.1 percentage points**, with **87.6% lower latency** than the baseline. Simply truncating denoising to one step runs at nearly the same speed (110 ms) but reaches only 66.8% on LIBERO-Plus. See the [per-suite results and ablations](https://loveju1y.github.io/DIDO/#results) or [watch real-robot rollouts](https://loveju1y.github.io/DIDO/#real-world).
+On **LIBERO-Plus**, DIDO improves success rate by **+7.1%** while reducing latency by **87.6%** (1-step truncation runs at 110 ms but drops to 66.8%). See [per-suite results and ablations](https://loveju1y.github.io/DIDO/#results) and [real-robot rollouts](https://loveju1y.github.io/DIDO/#real-world).
 
 ## Method
 
-[![DIDO architecture showing the one-step video world model, its gripper and object supervision, and the action expert.](assets/dido-architecture.webp)](https://loveju1y.github.io/DIDO/figures/model.pdf)
+[![DIDO architecture showing the one-step video world model, gripper/object supervision, and action expert.](assets/dido-architecture.webp)](https://loveju1y.github.io/DIDO/figures/model.pdf)
 
-1. **Distill the video model** ([`video/`](video/README.md)). Fine-tune a four-step teacher on robot clips, then train a one-step generator by distribution matching. Gripper and object trajectories supervise where the motion happens; DINOv3 features help preserve object detail.
-2. **Learn the policy** ([`policy/`](policy/README.md)). Initialize from the distilled generator and train the video model and action expert together. **To evaluate a complete policy checkpoint, skip video training.**
-
-## Releases
-
-- ✅ Training code for video distillation and policy learning
-- ✅ Policy evaluation code for LIBERO, LIBERO-Plus and RoboTwin
-- ✅ [Object and gripper annotations for LIBERO and RoboTwin](https://huggingface.co/datasets/lovejuly/DIDO-Annotations)
-- [ ] DIDO checkpoints
+1. **Stage 1 鈥?Video World Model Distillation ([`video/`](video/README.md))**: Fine-tune a 4-step teacher on robot clips, then distill it into a 1-step generator via distribution matching with gripper/object trajectory and DINOv3 supervision.
+2. **Stage 2 鈥?Action Policy Learning ([`policy/`](policy/README.md))**: Initialize from the distilled generator and jointly train the video backbone and action expert. *(To evaluate a released policy checkpoint, skip Stage 1.)*
 
 ## Quick Start
 
-On Linux with Python 3.10, run the CPU check without a GPU or model weights. The first run installs dependencies in a local virtual environment. Expect `Ran 6 tests` and `OK`.
+Clone the repository and run the CPU sanity check (Linux, Python 3.10; no GPU or weights required). Expect `Ran 6 tests ... OK`:
 
 ```bash
-git clone --branch codex/release-preparation https://github.com/LoveJu1y/DIDO-WAM.git
+git clone https://github.com/LoveJu1y/DIDO-WAM.git
 cd DIDO-WAM
 bash scripts/quickstart.sh
 ```
 
+> **Note:** `policy/` and `video/` use separate Python 3.10 GPU environments and require external base assets (Wan2.2 VAE/T5/backbone and simulators). See [policy environment setup](policy/README.md#environment-and-installation-boundary) and [video environment setup](video/RELEASE_USAGE.md#external-assets).
+
 ## Evaluation
 
-Run one episode of LIBERO Spatial task 0 after setting up the [simulator and policy checkpoint](policy/README.md#run-one-libero-episode).
+All evaluation scripts run from the repository root using the formal DIDO release configs (`eval_policy_libero`, `eval_policy_libero_plus`, `eval_policy_robotwin`).
+
+### 1. LIBERO
 
 ```bash
+# Quick sanity check (1 episode on libero_spatial task 0)
 bash scripts/eval_libero.sh
+
+# Full LIBERO benchmark (all 4 suites, 10 tasks x 50 trials each)
+bash scripts/eval_libero_full.sh
+
+# Or evaluate specific suites
+SUITES="libero_spatial libero_object" bash scripts/eval_libero_full.sh
 ```
+
+### 2. LIBERO-Plus
+
+```bash
+# Single task / suite override (uses online text encoding; 1 trial per variant by default)
+bash scripts/eval_libero_plus.sh EVALUATION.task_suite_name=libero_spatial EVALUATION.task_id=0
+
+# Multi-process server / worker evaluation (two terminals in the LIBERO-Plus environment)
+bash scripts/eval_libero_plus.sh --server
+bash scripts/eval_libero_plus.sh --worker
+bash scripts/eval_libero_plus.sh --summarize
+```
+
+### 3. RoboTwin
+
+Run the model server in the **policy** environment and the worker in the **RoboTwin simulator** environment:
+
+```bash
+# Terminal 1 (policy environment)
+bash scripts/eval_robotwin.sh --server
+
+# Terminal 2 (RoboTwin simulator environment)
+bash scripts/eval_robotwin.sh --worker
+
+# Summarize clean & randomized results
+bash scripts/eval_robotwin.sh --summarize
+```
+
+<details>
+<summary><strong>Required environment variables &amp; simulator setup</strong></summary>
+
+Set these variables before running evaluation (see [`policy/README.md`](policy/README.md#strict-candidate-evaluation-one-video-step-two-action-steps) for full details):
+
+```bash
+# Common policy assets
+export POLICY_ASSETS_ROOT=/path/to/base-model-store
+export POLICY_CANDIDATE=local-dido
+export POLICY_CHECKPOINT=/path/to/policy.pt
+export POLICY_STATS=/path/to/dataset_stats.json
+
+# Standard LIBERO (requires precomputed progress-prompt cache)
+export POLICY_TEXT_CACHE=/path/to/libero-progress-prompt-cache
+export LIBERO_CONFIG_PATH=/path/to/libero-config-dir
+
+# LIBERO-Plus (online text encoding; set LIBERO_CONFIG_PATH to the Plus installation)
+export DIDO_ACTION_SERVER_HOST=127.0.0.1
+export DIDO_ACTION_SERVER_PORT=19100
+export DIDO_WORKER_TASK_FILE=/path/to/libero-task-shard.txt   # for --worker mode
+
+# RoboTwin (server + worker)
+export ROBOTWIN_ROOT=/path/to/RoboTwin
+export DIDO_ACTION_SERVER_HOST=127.0.0.1
+export DIDO_ACTION_SERVER_PORT=19200
+export DIDO_WORKER_TASK_FILE=/path/to/robotwin-task-phase-shard.txt
+export DIDO_ROBOTWIN_CKPT="$POLICY_CHECKPOINT"
+export DIDO_ROBOTWIN_OUTPUT_DIR=/path/to/robotwin-results
+export DIDO_ROBOTWIN_EVAL_NUM_EPISODES=50
+export DIDO_ROBOTWIN_REPLAN_STEPS=24
+```
+
+</details>
 
 ## Training
 
-[Video distillation](video/README.md) &middot; [Policy training](policy/README.md#training-and-text-cache)
+### Stage 1: Video World Model Distillation (`video/`)
+
+Switch `--dataset` between `libero` and `robotwin`. Run `--check` first to verify external model, dataset, and annotation paths:
+
+```bash
+cd video
+
+# 1. Verify paths and recipe configuration
+python run.py train --dataset libero --stage ft --check
+
+# 2. Supervised fine-tuning (4-step teacher)
+python run.py train --dataset libero --stage ft --gpus 8
+
+# 3. Distribution matching distillation (1-step student)
+python run.py train --dataset libero --stage dmd --gpus 8
+```
+
+For RoboTwin, standalone video generation, and cache construction, see [`video/README.md`](video/README.md) and [`video/RELEASE_USAGE.md`](video/RELEASE_USAGE.md).
+
+### Stage 2: Action Policy Training (`policy/`)
+
+Select `train_policy_libero` or `train_policy_robotwin`. Precompute progress-prompt embeddings once, then launch distributed ZeRO-1 training:
+
+```bash
+cd policy
+
+# 1. Inspect resolved training config (dry run)
+python scripts/train.py --config-name train_policy_libero --cfg job --resolve
+
+# 2. Precompute T5 text embeddings
+python scripts/precompute_text_embeds.py --config-name train_policy_libero +overwrite=false
+
+# 3. Launch multi-node / multi-GPU ZeRO-1 training (use train_policy_robotwin for RoboTwin)
+python -m accelerate.commands.launch   --config_file scripts/accelerate_configs/accelerate_zero1_ds.yaml   --num_machines "$NNODES" --num_processes "$WORLD_SIZE"   --machine_rank "$NODE_RANK" --main_process_ip "$MASTER_ADDR"   --main_process_port "$MASTER_PORT"   --deepspeed_multinode_launcher standard   scripts/train.py --config-name train_policy_libero
+```
+
+For ActionDiT backbone initialization (`preprocess_action_dit_backbone.py`), saved-config replay, and full asset paths, see [`policy/README.md`](policy/README.md#training-and-text-cache).
 
 ## License
 
-The policy source is licensed under [MIT](policy/LICENSE). The video stage retains its upstream [CC BY-NC-SA 4.0 license](video/LICENSE.md). See [third-party notices](THIRD_PARTY_NOTICES.md) for attribution.
+The policy source is licensed under [MIT](policy/LICENSE). The video stage retains its upstream [CC BY-NC-SA 4.0 license](video/LICENSE.md). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for attribution.
 
 ## Citation
 
