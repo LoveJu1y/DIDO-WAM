@@ -54,7 +54,7 @@
 
 [![DIDO overview: how gripper and object motion emerges during video denoising, and how distilling it improves policy speed and accuracy.](assets/dido-overview.webp)](https://loveju1y.github.io/DIDO/figures/insight.pdf)
 
-DIDO distills gripper鈥搊bject dynamics from a multi-step video world model into a single denoising step, enabling the robot policy to predict an action chunk in **108 ms** without decoding and re-encoding future frames.
+DIDO distills gripper-object dynamics from a multi-step video world model into a single denoising step, enabling the robot policy to predict an action chunk in **108 ms** without decoding and re-encoding future frames.
 
 ## Releases
 
@@ -80,8 +80,8 @@ On **LIBERO-Plus**, DIDO improves success rate by **+7.1%** while reducing laten
 
 [![DIDO architecture showing the one-step video world model, gripper/object supervision, and action expert.](assets/dido-architecture.webp)](https://loveju1y.github.io/DIDO/figures/model.pdf)
 
-1. **Stage 1 鈥?Video World Model Distillation ([`video/`](video/README.md))**: Fine-tune a 4-step teacher on robot clips, then distill it into a 1-step generator via distribution matching with gripper/object trajectory and DINOv3 supervision.
-2. **Stage 2 鈥?Action Policy Learning ([`policy/`](policy/README.md))**: Initialize from the distilled generator and jointly train the video backbone and action expert. *(To evaluate a released policy checkpoint, skip Stage 1.)*
+1. **Stage 1: Video World Model Distillation ([`video/`](video/README.md))**: Fine-tune a 4-step teacher on robot clips, then distill it into a 1-step generator via distribution matching with gripper/object trajectory and DINOv3 supervision.
+2. **Stage 2: Action Policy Learning ([`policy/`](policy/README.md))**: Initialize from the distilled generator and jointly train the video backbone and action expert. *(To evaluate a released policy checkpoint, skip Stage 1.)*
 
 ## Quick Start
 
